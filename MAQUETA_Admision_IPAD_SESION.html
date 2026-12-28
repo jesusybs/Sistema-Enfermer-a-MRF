@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M01_SistemaClinica_Jesus — Admision_IPAD|SESION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mrf-black: #1A171B;
+      --mrf-gray-70: #707173;
+      --mrf-gray-50: #9B9C9D;
+      --mrf-gray-34: #BDBEC0;
+      --mrf-white: #FFFFFF;
+      --mrf-green: #6B9C39;
+      --mrf-green-action: #1EA12D;
+      --mrf-blue-dark: #2D4488;
+      --mrf-blue-light: #87B9E2;
+      --mrf-red: #BE2B1F;
+      --mrf-yellow-bright: #F8DC24;
+
+      --font-title: 'Dispatch Condensed Bold', 'Dispatch Condensed', 'Arial Narrow', sans-serif;
+      --font-body: 'Quicksand', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--mrf-gray-34);
+      color: var(--mrf-black);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      max-width: 1024px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--mrf-black);
+      color: var(--mrf-white);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .preview-toolbar strong { font-family: var(--font-title); letter-spacing: 0.6px; font-size: 15px; }
+    .toggle-fm-btn {
+      background: var(--mrf-gray-70);
+      color: var(--mrf-white);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toggle-fm-btn.active { background: var(--mrf-white); color: var(--mrf-black); }
+
+    .ipad-frame {
+      width: 100%;
+      max-width: 1024px;
+      min-height: 768px;
+      background: var(--mrf-white);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(26, 23, 27, 0.25);
+      border: 2px solid var(--mrf-gray-70);
+      display: flex;
+      flex-direction: column;
+    }
+
+    span.fm-tag {
+      display: none !important;
+      font-family: monospace;
+      font-size: 11px;
+      background: var(--mrf-yellow-bright);
+      color: var(--mrf-black);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--mrf-black);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    body.show-fm span.fm-tag { display: inline-block !important; }
+
+    /* HEADER INSTITUCIONAL */
+    .fm-header {
+      background: var(--mrf-white);
+      color: var(--mrf-black);
+      padding: 14px 22px;
+      border-bottom: 2px solid var(--mrf-blue-dark);
+      display: grid;
+      grid-template-columns: 1.5fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+    .logo-divider {
+      width: 1px;
+      height: 36px;
+      background: var(--mrf-gray-34);
+    }
+    .brand-title {
+      font-family: var(--font-title);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--mrf-blue-dark);
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mrf-gray-70);
+      margin-top: 2px;
+    }
+    .module-badge {
+      background: rgba(135, 185, 226, 0.28);
+      color: var(--mrf-blue-dark);
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .session-meta {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mrf-gray-70);
+      line-height: 1.5;
+    }
+
+    .fm-body {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* BARRA DE BÚSQUEDA PACIENTE (RF-01) */
+    .search-wrapper { position: relative; flex: 1; }
+    .patient-bar {
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--mrf-white);
+    }
+    .patient-bar label {
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--mrf-black);
+      letter-spacing: 0.4px;
+    }
+    .patient-search {
+      width: 100%;
+      height: 42px;
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mrf-black);
+      background: var(--mrf-white);
+    }
+    .search-results {
+      display: none;
+      position: absolute;
+      top: 46px;
+      left: 0;
+      right: 0;
+      background: var(--mrf-white);
+      border: 1.5px solid var(--mrf-gray-70);
+      border-radius: 8px;
+      z-index: 30;
+      max-height: 200px;
+      overflow-y: auto;
+      box-shadow: 0 6px 16px rgba(26, 23, 27, 0.14);
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 1px solid var(--mrf-gray-34);
+      display: flex;
+      justify-content: space-between;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(135, 185, 226, 0.18); }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: var(--font-title);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      color: var(--mrf-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-green { background: var(--mrf-green-action); }
+    .btn-blue { background: var(--mrf-blue-dark); }
+    .btn-red {
+      background: var(--mrf-white);
+      color: var(--mrf-red);
+      border: 1.5px solid var(--mrf-gray-34);
+    }
+    .btn-outline {
+      background: var(--mrf-white);
+      color: var(--mrf-black);
+      border: 1.5px solid var(--mrf-gray-34);
+      font-family: var(--font-body);
+      font-size: 13px;
+    }
+
+    /* TARJETA RESUMEN PACIENTE */
+    .patient-card {
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--mrf-white);
+    }
+    .patient-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .patient-name {
+      font-family: var(--font-title);
+      font-size: 22px;
+      color: var(--mrf-black);
+    }
+    .patient-details {
+      font-size: 14px;
+      color: var(--mrf-gray-70);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .status-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--mrf-gray-34);
+      background: var(--mrf-white);
+      color: var(--mrf-gray-70);
+    }
+    .pill-ok { border-color: var(--mrf-green); color: var(--mrf-green); }
+
+    .allergy-alert {
+      border-top: 1px solid var(--mrf-gray-34);
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mrf-black);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .allergy-badge { color: var(--mrf-red); font-weight: 700; }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* PESTAÑAS */
+    .tabs-nav {
+      display: flex;
+      gap: 20px;
+      border-bottom: 1.5px solid var(--mrf-gray-34);
+    }
+    .tab-btn {
+      padding: 10px 4px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--mrf-gray-70);
+      font-family: var(--font-title);
+      font-size: 16px;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .tab-btn.active {
+      color: var(--mrf-black);
+      border-bottom-color: var(--mrf-blue-dark);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 14px; }
+    .tab-panel.active { display: flex; }
+
+    /* TAB 1: FICHA SOCIAL (12 PREGUNTAS, 0-26 PTS) */
+    .score-summary {
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--mrf-gray-34);
+    }
+    .score-box {
+      border: 1.5px solid var(--mrf-gray-34);
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .score-box .num { font-family: var(--font-title); font-size: 26px; line-height: 1; }
+    .score-box .lbl { font-size: 11px; font-weight: 700; color: var(--mrf-gray-70); margin-top: 2px; }
+    .category-result { font-size: 13px; font-weight: 700; color: var(--mrf-black); }
+    .category-result .cat-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--mrf-gray-34);
+      font-size: 13px;
+    }
+    .criterio-box {
+      display: none;
+      padding: 10px 14px;
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 8px;
+      gap: 10px;
+      align-items: center;
+    }
+    .criterio-box.open { display: flex; }
+    .criterio-box label { font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .criterio-box select {
+      flex: 1;
+      height: 36px;
+      border: 1px solid var(--mrf-gray-34);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .questions-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .q-item {
+      border: 1px solid var(--mrf-gray-34);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .q-item .q-title { font-size: 12.5px; font-weight: 700; color: var(--mrf-black); }
+    .q-options { display: flex; gap: 5px; }
+    .q-opt {
+      flex: 1;
+      text-align: center;
+      padding: 5px 4px;
+      border: 1px solid var(--mrf-gray-34);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--mrf-white);
+      color: var(--mrf-gray-70);
+    }
+    .q-opt.selected {
+      background: var(--mrf-black);
+      color: var(--mrf-white);
+      border-color: var(--mrf-black);
+    }
+
+    /* TAB 2: COMPROMISO Y PORTAL DE ADULTOS AUTORIZADOS */
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+    .box-card {
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box-card h3 { font-family: var(--font-title); font-size: 17px; color: var(--mrf-black); }
+    .portal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .portal-table th {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1.5px solid var(--mrf-gray-34);
+      color: var(--mrf-gray-70);
+      font-weight: 700;
+    }
+    .portal-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--mrf-gray-34);
+      font-weight: 600;
+    }
+    .inline-add {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr auto;
+      gap: 6px;
+    }
+    .inline-add input {
+      height: 34px;
+      border: 1px solid var(--mrf-gray-34);
+      border-radius: 6px;
+      padding: 0 8px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .sig-pad {
+      border: 1.5px dashed var(--mrf-gray-50);
+      border-radius: 8px;
+      background: var(--mrf-white);
+      cursor: crosshair;
+      width: 100%;
+      height: 145px;
+      touch-action: none;
+    }
+
+    /* TAB 3: TRIAJE SIGNOS VITALES + ALERGIAS + ANTECEDENTES */
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 12px; font-weight: 700; color: var(--mrf-gray-70); }
+    .field-group input, .field-group select, .field-group textarea {
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .field-group input, .field-group select { height: 38px; }
+    .imc-banner {
+      border: 1.5px solid var(--mrf-gray-34);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .imc-pill {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-family: var(--font-title);
+      font-size: 15px;
+      border: 1.5px solid var(--mrf-gray-34);
+    }
+    .check-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid var(--mrf-gray-34);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* MODAL NUEVO PACIENTE */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 23, 27, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--mrf-white);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--mrf-blue-dark);
+    }
+    .modal-header {
+      background: var(--mrf-white);
+      color: var(--mrf-blue-dark);
+      padding: 14px 18px;
+      border-bottom: 1.5px solid var(--mrf-gray-34);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { font-family: var(--font-title); font-size: 20px; }
+    .modal-body {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .dup-warn {
+      grid-column: 1 / -1;
+      display: none;
+      padding: 8px 12px;
+      border: 1.5px solid var(--mrf-red);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--mrf-red);
+    }
+    .dup-warn.open { display: block; }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--mrf-gray-34);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .fm-header { grid-template-columns: 1fr; text-align: center; }
+      .brand-wrap { justify-content: center; }
+      .session-meta { text-align: center; }
+      .questions-list, .sign-grid, .vitals-grid, .quick-actions, .inline-add { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-toolbar">
+    <div>
+      <strong>MAQUETA INTERACTIVA — M01_SistemaClinica_Jesus</strong>
+      <span style="margin-left:8px; opacity:0.85;">Layout: Admision_IPAD|SESION (RF-01 a RF-06 + RF-11)</span>
+    </div>
+    <button class="toggle-fm-btn" id="btnToggleFM" onclick="toggleFM()">Ver Nomenclatura FileMaker</button>
+  </div>
+
+  <div class="ipad-frame">
+    <header class="fm-header">
+      <div class="brand-wrap">
+        <img src="Logo_MiRinconFavorito.svg" alt="Logo MRF" class="brand-logo" />
+        <div class="logo-divider"></div>
+        <img src="Logo_Cooperand_redondo.svg" alt="Logo Cooperand" class="brand-logo" />
+        <div>
+          <div class="brand-title">CENTRO MÉDICO PADRE VICENTE</div>
+          <div class="brand-sub">Fundación Mi Rincón Favorito (MRF) • Cooperand</div>
+        </div>
+      </div>
+      <div class="module-badge">
+        ADMISIÓN Y TRIAJE
+        <span class="fm-tag">Admision_IPAD|SESION</span>
+      </div>
+      <div class="session-meta">
+        <div>Operador: Admin <span class="fm-tag">Get(AccountName)</span></div>
+        <div>Fecha: 22/12/2026 <span class="fm-tag">Get(CurrentDate)</span></div>
+      </div>
+    </header>
+
+    <main class="fm-body">
+      <!-- BÚSQUEDA RÁPIDA DE PACIENTE (RF-01) -->
+      <section class="patient-bar">
+        <label for="txtBuscar">PACIENTE:</label>
+        <div class="search-wrapper">
+          <input
+            type="text"
+            id="txtBuscar"
+            class="patient-search"
+            placeholder="Buscar por C.I., nombre o apellido..."
+            oninput="filtrarPacientes()"
+            onfocus="filtrarPacientes()"
+          />
+          <div class="search-results" id="searchResults"></div>
+        </div>
+        <span class="fm-tag">g_busqueda_paciente</span>
+        <button class="btn btn-green" onclick="openModal()">+ NUEVO PACIENTE</button>
+        <span class="fm-tag">GUI_Paciente_AbrirModalNuevo</span>
+      </section>
+
+      <!-- TARJETA RESUMEN PACIENTE -->
+      <section class="patient-card" id="patientCard">
+        <div class="patient-card-top">
+          <div>
+            <div class="patient-name" id="pNombre">Quispe Mamani, María Elena</div>
+            <div class="patient-details" id="pDetalle">CI: 6842910 SC • Edad: 42 años • Tel: 710-44521 <span class="fm-tag">PAC_Pacientes::c_edad</span></div>
+          </div>
+          <div class="status-pills">
+            <span class="pill" id="pCompromiso">Compromiso 2026: Pendiente</span>
+            <span class="pill" id="pUltima">Última atención: 14/10/2026</span>
+          </div>
+        </div>
+        <div class="allergy-alert" id="pAlergiaBox">
+          <span class="allergy-badge">Alergias:</span>
+          <span id="pAlergiaTxt">Penicilinas (Severa / Anafilaxia)</span>
+          <span class="fm-tag">PAC_pal__Alergias</span>
+        </div>
+      </section>
+
+      <!-- ACCIONES RÁPIDAS -->
+      <section class="quick-actions">
+        <button class="btn btn-outline" style="font-family:var(--font-title); font-size:15px;" onclick="iniciarAdmision('regular')">
+          + INICIAR ADMISIÓN REGULAR
+          <span class="fm-tag">GUI_Admision_IniciarRegular</span>
+        </button>
+        <button class="btn btn-red" onclick="iniciarAdmision('emergencia')">
+          ATENCIÓN INMEDIATA POR EMERGENCIA
+          <span class="fm-tag">GUI_Atencion_IniciarUrgenciaDirecta</span>
+        </button>
+      </section>
+
+      <!-- NAVEGACIÓN DE PESTAÑAS -->
+      <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab(0, this)">1. FICHA SOCIAL (12 PREGUNTAS)</button>
+        <button class="tab-btn" onclick="switchTab(1, this)">2. COMPROMISO Y FIRMA iPAD</button>
+        <button class="tab-btn" onclick="switchTab(2, this)">3. TRIAJE Y ANTECEDENTES</button>
+      </nav>
+
+      <!-- TAB 1: FICHA SOCIAL (12 PREGUNTAS, ESCALA 0-26) -->
+      <section class="tab-panel active" id="tab-0">
+        <div class="score-summary">
+          <div class="score-box">
+            <div class="num"><span id="totalScore">18</span><span style="font-size:14px; color:var(--mrf-gray-70);">/26</span></div>
+            <div class="lbl">PUNTOS SOCIALES <span class="fm-tag">puntaje_social_total</span></div>
+          </div>
+          <div class="category-result">
+            Dictamen automático <span class="fm-tag">GUI_Admision_CalcularPuntajeYResultado</span>:<br />
+            <span class="cat-pill" id="catBadge">Consulta Gratuita + Medicamentos según disponibilidad</span>
+          </div>
+          <label style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="chkEspecial" onchange="toggleEspecial()" />
+            Admisión Especial Directa
+          </label>
+        </div>
+
+        <div class="criterio-box" id="criterioBox">
+          <label for="selCriterio">Criterio de ingreso directo <span class="fm-tag">criterio_ingreso_directo</span>:</label>
+          <select id="selCriterio">
+            <option>Caso de emergencia</option>
+            <option>Embarazada sin control prenatal</option>
+            <option>Menor de 5 años</option>
+            <option>Adulto mayor que vive solo/a</option>
+            <option>Descompensación</option>
+            <option>Brote alérgico / Intoxicación / Espasmos</option>
+            <option>Violencia / Situación familiar Bloque A</option>
+          </select>
+        </div>
+
+        <div class="questions-list" id="questionsList"></div>
+      </section>
+
+      <!-- TAB 2: COMPROMISO Y PORTAL ADULTOS AUTORIZADOS -->
+      <section class="tab-panel" id="tab-1">
+        <div class="sign-grid">
+          <div class="box-card">
+            <h3>Adultos Autorizados (Menores de 18 años) <span class="fm-tag">PAC_adu__AdultosAutorizados</span></h3>
+            <table class="portal-table">
+              <thead>
+                <tr><th>Nombre Completo</th><th>C.I.</th><th>Parentesco / Tel.</th></tr>
+              </thead>
+              <tbody id="adultosBody"></tbody>
+            </table>
+            <div class="inline-add">
+              <input type="text" id="newAdNombre" placeholder="Nombre completo" />
+              <input type="text" id="newAdCI" placeholder="C.I." />
+              <input type="text" id="newAdRel" placeholder="Parentesco / Tel." />
+              <button class="btn btn-outline" onclick="addAdulto()">+ Agregar</button>
+            </div>
+          </div>
+
+          <div class="box-card">
+            <h3>Firma Digital en iPad <span class="fm-tag">GUI_Firma_CapturarFirmaDigitaliPad</span></h3>
+            <p style="font-size:12.5px; color:var(--mrf-gray-70); font-weight:600;">
+              "Autorizo la atención de salud durante la gestión 2026 en Centro Médico Padre Vicente."
+            </p>
+            <canvas id="sigCanvas" class="sig-pad"></canvas>
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <button class="btn btn-outline" onclick="clearSig()">Limpiar Firma</button>
+              <button class="btn btn-green" onclick="saveSig()">Guardar Compromiso Anual</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TRIAJE SIGNOS VITALES, ALERGIAS Y ANTECEDENTES -->
+      <section class="tab-panel" id="tab-2">
+        <div class="field-group">
+          <label>Motivo de consulta / Observación inicial de enfermería <span class="fm-tag">ATE_Atenciones::motivo_consulta</span></label>
+          <input type="text" placeholder="Ej. Control por fiebre y tos seca de 3 días de evolución..." />
+        </div>
+
+        <div class="vitals-grid">
+          <div class="field-group">
+            <label>Peso (kg) <span class="fm-tag">peso_kg</span></label>
+            <input type="number" id="vPeso" value="64" step="0.1" oninput="calcIMC()" />
+          </div>
+          <div class="field-group">
+            <label>Talla (cm) <span class="fm-tag">talla_cm</span></label>
+            <input type="number" id="vTalla" value="160" oninput="calcIMC()" />
+          </div>
+          <div class="field-group">
+            <label>Temperatura (°C) <span class="fm-tag">temperatura_c</span></label>
+            <input type="number" value="36.7" step="0.1" />
+          </div>
+          <div class="field-group">
+            <label>Presión Arterial (mmHg) <span class="fm-tag">presion_arterial</span></label>
+            <input type="text" value="115/75" />
+          </div>
+          <div class="field-group">
+            <label>Saturación O₂ (%) <span class="fm-tag">saturacion_o2</span></label>
+            <input type="number" value="98" />
+          </div>
+          <div class="field-group">
+            <label>Frecuencia Cardíaca (lpm) <span class="fm-tag">frecuencia_cardiaca</span></label>
+            <input type="number" value="76" />
+          </div>
+        </div>
+
+        <div class="imc-banner">
+          <div>
+            <strong style="font-size:14px;">IMC Calculado (<span id="imcVal">25.00</span>)</strong>
+            <span class="fm-tag">ATE_Atenciones::c_imc</span>
+            <span style="font-size:12px; color:var(--mrf-gray-70); margin-left:8px;">Round(peso_kg / ((talla_cm/100)^2); 2)</span>
+          </div>
+          <div class="imc-pill" id="imcBadge">Normal</div>
+        </div>
+
+        <div class="sign-grid">
+          <div class="box-card">
+            <h3>Alergias Conocidas <span class="fm-tag">PAC_pal__Alergias</span></h3>
+            <div class="check-chips">
+              <label class="chip-lbl"><input type="checkbox" checked /> Penicilinas</label>
+              <label class="chip-lbl"><input type="checkbox" /> Paracetamol</label>
+              <label class="chip-lbl"><input type="checkbox" /> Metamizol</label>
+              <label class="chip-lbl"><input type="checkbox" /> Ibuprofeno</label>
+              <label class="chip-lbl"><input type="checkbox" /> Otros</label>
+            </div>
+            <div class="field-group">
+              <label>Severidad <span class="fm-tag">severidad</span></label>
+              <select>
+                <option>Severa / Anafilaxia</option>
+                <option>Moderada</option>
+                <option>Leve</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="box-card">
+            <h3>Antecedentes Patológicos <span class="fm-tag">PAC_pan__Antecedentes</span></h3>
+            <div class="check-chips">
+              <label class="chip-lbl"><input type="checkbox" /> Hipertenso</label>
+              <label class="chip-lbl"><input type="checkbox" /> Asma</label>
+              <label class="chip-lbl"><input type="checkbox" /> Diabético</label>
+              <label class="chip-lbl"><input type="checkbox" /> Insuficiencia renal</label>
+              <label class="chip-lbl"><input type="checkbox" /> Epiléptico</label>
+              <label class="chip-lbl"><input type="checkbox" /> Anémico</label>
+              <label class="chip-lbl"><input type="checkbox" /> Otros</label>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button class="btn btn-blue" onclick="alert('Triaje guardado en ATE_Atenciones (operador: Admin) y enviado a Consultorio (LAY_MED_CONS).')">
+            GUARDAR TRIAJE Y ENVIAR A CONSULTORIO
+            <span class="fm-tag">LAY_MED_CONS</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL NUEVO PACIENTE (CON CONTROL DE DUPLICADOS Y TEMP-CI) -->
+  <div class="modal-backdrop" id="modalNuevo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>+ NUEVO PACIENTE <span class="fm-tag">LAY_ADM_NUEVO_CARD</span></h2>
+        <button class="btn btn-outline" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Nombres <span class="fm-tag">nombres</span></label>
+          <input type="text" id="newNombres" placeholder="Ej. María Elena" oninput="checkDup()" />
+        </div>
+        <div class="field-group">
+          <label>Apellidos <span class="fm-tag">apellidos</span></label>
+          <input type="text" id="newApellidos" placeholder="Ej. Quispe Mamani" oninput="checkDup()" />
+        </div>
+        <div class="field-group">
+          <label>Cédula de Identidad (C.I.) <span class="fm-tag">ci</span></label>
+          <input type="text" id="newCI" placeholder="Ej. 7845120 SC" />
+        </div>
+        <div class="field-group">
+          <label>Fecha de Nacimiento <span class="fm-tag">fecha_nacimiento</span></label>
+          <input type="date" id="newNac" />
+        </div>
+        <div class="field-group">
+          <label>Sexo <span class="fm-tag">sexo</span></label>
+          <select><option>Femenino</option><option>Masculino</option></select>
+        </div>
+        <div class="field-group">
+          <label>Teléfono / Celular <span class="fm-tag">telefono</span></label>
+          <input type="text" placeholder="Ej. 700-12345" />
+        </div>
+        <label style="grid-column:1/-1; font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="chkTempCI" onchange="toggleTempCI()" />
+          Paciente sin C.I. (asignar prefijo temporal TEMP-20261222)
+        </label>
+        <div class="dup-warn" id="dupWarn">
+          Posible duplicado detectado: ya existe un paciente con nombre similar en PAC_Pacientes. Verifica antes de guardar.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-green" onclick="closeModal()">Guardar Paciente</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pacientes = [
+      {
+        nombre: "Quispe Mamani, María Elena",
+        ci: "6842910 SC",
+        detalle: "CI: 6842910 SC • Edad: 42 años • Tel: 710-44521",
+        compromisoOk: false,
+        compromisoTxt: "Compromiso 2026: Pendiente",
+        ultima: "Última atención: 14/10/2026",
+        alergia: "Penicilinas (Severa / Anafilaxia)",
+        adultos: [{ nombre: "Quispe Apaza, Rosa", ci: "4120331 SC", rel: "Hermana • 710-44522" }]
+      },
+      {
+        nombre: "Rojas Rojas, Mateo (Menor)",
+        ci: "9912044 SC",
+        detalle: "CI: 9912044 SC • Edad: 4 años • Tel: 721-98310",
+        compromisoOk: true,
+        compromisoTxt: "Compromiso 2026: Firmado",
+        ultima: "Última atención: Primera vez",
+        alergia: "",
+        adultos: [
+          { nombre: "Rojas Gutiérrez, Elena", ci: "5488120 SC", rel: "Madre • 721-98310" },
+          { nombre: "Rojas Pérez, Marcos", ci: "5102944 SC", rel: "Padre • 721-98311" }
+        ]
+      },
+      {
+        nombre: "Mendoza Arce, Carlos",
+        ci: "3120455 SC",
+        detalle: "CI: 3120455 SC • Edad: 68 años • Tel: 755-20114",
+        compromisoOk: true,
+        compromisoTxt: "Compromiso 2026: Firmado",
+        ultima: "Última atención: 02/11/2026",
+        alergia: "Ibuprofeno (Moderada)",
+        adultos: []
+      }
+    ];
+    let pacActual = 0;
+
+    // 12 preguntas reales: 10 de 0-2 pts + 2 de 0-3 pts = máximo 26 pts (RF-02)
+    const preguntas = [
+      { texto: "1. Tipo de vivienda", max: 2, val: 2 },
+      { texto: "2. Servicios básicos (agua/luz/alcantarillado)", max: 2, val: 2 },
+      { texto: "3. Ingreso mensual familiar", max: 3, val: 2 },
+      { texto: "4. Situación laboral del responsable", max: 2, val: 2 },
+      { texto: "5. Número de dependientes en el hogar", max: 2, val: 1 },
+      { texto: "6. Acceso a seguro de salud (SUS/Caja)", max: 2, val: 2 },
+      { texto: "7. Nivel educativo del responsable", max: 2, val: 1 },
+      { texto: "8. Presencia de menores de 5 años o gestante", max: 2, val: 1 },
+      { texto: "9. Presencia de adulto mayor o discapacidad", max: 2, val: 1 },
+      { texto: "10. Enfermedad crónica sin tratamiento", max: 2, val: 1 },
+      { texto: "11. Gasto mensual en alimentación básica", max: 2, val: 1 },
+      { texto: "12. Situación de vulnerabilidad / riesgo social", max: 3, val: 2 }
+    ];
+
+    function toggleFM() {
+      document.body.classList.toggle("show-fm");
+      const btn = document.getElementById("btnToggleFM");
+      btn.classList.toggle("active");
+      btn.textContent = document.body.classList.contains("show-fm")
+        ? "Ocultar Nomenclatura FileMaker"
+        : "Ver Nomenclatura FileMaker";
+    }
+
+    function filtrarPacientes() {
+      const q = document.getElementById("txtBuscar").value.toLowerCase().trim();
+      const box = document.getElementById("searchResults");
+      const matches = pacientes
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p }) => !q || p.nombre.toLowerCase().includes(q) || p.ci.toLowerCase().includes(q));
+      box.innerHTML = matches.map(({ p, idx }) =>
+        `<div class="search-item" onclick="selectPaciente(${idx})"><span>${p.nombre}</span><span style="color:var(--mrf-gray-70);">CI: ${p.ci}</span></div>`
+      ).join("") || `<div class="search-item" style="color:var(--mrf-gray-70);">Sin coincidencias — usa + NUEVO PACIENTE</div>`;
+      box.classList.add("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) {
+        document.getElementById("searchResults").classList.remove("open");
+      }
+    });
+
+    function selectPaciente(idx) {
+      pacActual = idx;
+      document.getElementById("txtBuscar").value = pacientes[idx].nombre;
+      document.getElementById("searchResults").classList.remove("open");
+      renderPaciente();
+    }
+
+    function renderPaciente() {
+      const p = pacientes[pacActual];
+      document.getElementById("pNombre").textContent = p.nombre;
+      document.getElementById("pDetalle").childNodes[0].textContent = p.detalle + " ";
+      const c = document.getElementById("pCompromiso");
+      c.textContent = p.compromisoTxt;
+      c.className = "pill " + (p.compromisoOk ? "pill-ok" : "");
+      document.getElementById("pUltima").textContent = p.ultima;
+      const aBox = document.getElementById("pAlergiaBox");
+      if (p.alergia) {
+        aBox.style.display = "flex";
+        document.getElementById("pAlergiaTxt").textContent = p.alergia;
+      } else {
+        aBox.style.display = "none";
+      }
+      renderAdultos();
+    }
+
+    function renderAdultos() {
+      const tbody = document.getElementById("adultosBody");
+      const lista = pacientes[pacActual].adultos;
+      tbody.innerHTML = lista.length
+        ? lista.map(a => `<tr><td>${a.nombre}</td><td>${a.ci}</td><td>${a.rel}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="color:var(--mrf-gray-70);">Sin adultos autorizados registrados</td></tr>`;
+    }
+
+    function addAdulto() {
+      const nombre = document.getElementById("newAdNombre").value.trim();
+      const ci = document.getElementById("newAdCI").value.trim();
+      const rel = document.getElementById("newAdRel").value.trim();
+      if (!nombre) return;
+      pacientes[pacActual].adultos.push({ nombre, ci: ci || "S/N", rel: rel || "Autorizado" });
+      document.getElementById("newAdNombre").value = "";
+      document.getElementById("newAdCI").value = "";
+      document.getElementById("newAdRel").value = "";
+      renderAdultos();
+    }
+
+    function switchTab(idx, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + idx).classList.add("active");
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsList");
+      container.innerHTML = "";
+      preguntas.forEach((q, i) => {
+        const opts = Array.from({ length: q.max + 1 }, (_, pts) =>
+          `<button class="q-opt ${q.val === pts ? 'selected' : ''}" onclick="setQ(${i},${pts})">${pts} pts</button>`
+        ).join("");
+        const div = document.createElement("div");
+        div.className = "q-item";
+        div.innerHTML = `<div class="q-title">${q.texto}</div><div class="q-options">${opts}</div>`;
+        container.appendChild(div);
+      });
+      calcScore();
+    }
+
+    function setQ(i, pts) { preguntas[i].val = pts; renderQuestions(); }
+
+    function toggleEspecial() {
+      document.getElementById("criterioBox").classList.toggle("open", document.getElementById("chkEspecial").checked);
+      calcScore();
+    }
+
+    function calcScore() {
+      const total = preguntas.reduce((s, q) => s + q.val, 0);
+      const especial = document.getElementById("chkEspecial").checked;
+      document.getElementById("totalScore").textContent = total;
+      const badge = document.getElementById("catBadge");
+      if (especial) badge.textContent = "Admisión Especial Directa — Gratuita + Medicamento";
+      else if (total >= 15) badge.textContent = "Consulta Gratuita + Medicamentos según disponibilidad";
+      else if (total >= 7) badge.textContent = "Consulta Gratuita; Medicamentos por Criterio Médico";
+      else badge.textContent = "Consulta de Orientación y Derivación Externa";
+    }
+
+    function calcIMC() {
+      const peso = parseFloat(document.getElementById("vPeso").value) || 0;
+      const tallaM = (parseFloat(document.getElementById("vTalla").value) || 1) / 100;
+      const imc = peso / (tallaM * tallaM);
+      document.getElementById("imcVal").textContent = imc.toFixed(2);
+      const b = document.getElementById("imcBadge");
+      if (imc < 18.5) b.textContent = "Bajo peso";
+      else if (imc < 25) b.textContent = "Normal";
+      else if (imc < 30) b.textContent = "Sobrepeso";
+      else b.textContent = "Obesidad";
+    }
+
+    function iniciarAdmision(tipo) {
+      if (tipo === "emergencia") {
+        document.getElementById("chkEspecial").checked = true;
+        toggleEspecial();
+        switchTab(2, document.querySelectorAll(".tab-btn")[2]);
+      } else {
+        switchTab(0, document.querySelectorAll(".tab-btn")[0]);
+      }
+    }
+
+    function openModal() { document.getElementById("modalNuevo").classList.add("open"); }
+    function closeModal() { document.getElementById("modalNuevo").classList.remove("open"); }
+
+    function toggleTempCI() {
+      const ci = document.getElementById("newCI");
+      if (document.getElementById("chkTempCI").checked) {
+        ci.value = "TEMP-20261222-001";
+        ci.disabled = true;
+      } else {
+        ci.value = "";
+        ci.disabled = false;
+      }
+    }
+
+    function checkDup() {
+      const n = document.getElementById("newNombres").value.toLowerCase();
+      const a = document.getElementById("newApellidos").value.toLowerCase();
+      const match = (n && a) && pacientes.some(p => p.nombre.toLowerCase().includes(n) && p.nombre.toLowerCase().includes(a));
+      document.getElementById("dupWarn").classList.toggle("open", match);
+    }
+
+    const canvas = document.getElementById("sigCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+    }
+    canvas.addEventListener("pointerdown", e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("pointermove", e => { if (!drawing) return; const p = getPos(e); ctx.lineWidth = 2.5; ctx.strokeStyle = "#1A171B"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener("pointerup", () => drawing = false);
+    function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    function saveSig() { alert("Compromiso anual guardado en COMPROMISOS_ANUALES."); }
+
+    renderPaciente();
+    renderQuestions();
+    calcIMC();
+  </script>
+</body>
+</html>

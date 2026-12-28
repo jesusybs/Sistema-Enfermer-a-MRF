@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador Rápido - MER y Flujo de Inventario de Enfermería</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f4f6f9;
+            color: #212529;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1a3c6e;
+            font-size: 22px;
+            margin-bottom: 8px;
+            border-bottom: 2px solid #1a3c6e;
+            padding-bottom: 8px;
+        }
+        p {
+            font-size: 14px;
+            color: #495057;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .instructions {
+            background: #e8f4fd;
+            border-left: 4px solid #1a3c6e;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .instructions b { color: #1a3c6e; }
+        .diagram-card {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            background: #fafbfc;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #1a3c6e;
+            color: #fff;
+            padding: 10px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-body {
+            padding: 20px;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: #2e7d32;
+            color: #fff;
+            font-weight: normal;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        th {
+            background: #e9ecef;
+            color: #1a3c6e;
+            font-weight: bold;
+        }
+        tr:nth-child(even) { background: #f8f9fa; }
+        .code-pill {
+            font-family: monospace;
+            background: #e8eaed;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 11.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Visualizador Técnico del Sistema de Enfermería e Inventario Clínico</h1>
+    <p>Este visualizador te permite inspeccionar de inmediato los diagramas y cardinalidades completas sin depender de configuraciones locales de Draw.io.</p>
+    
+    <div class="instructions">
+        💡 <b>Cómo verlo en Draw.io:</b> Si en Draw.io no lo ves al inicio, es por el encuadre inicial del zoom. Simplemente presiona <b>Ctrl + Shift + H</b> (o menú <i>Ver &gt; Restablecer vista / Ajustar ventana</i>). El nuevo archivo corregido y centrado es <b><code>MER_Enfermeria_Inventario_v3.drawio</code></b>.
+    </div>
+
+    <!-- DIAGRAMA ERD GENERAL -->
+    <div class="diagram-card">
+        <div class="card-header">
+            <span>Diagrama Entidad–Relación de Enfermería y Farmacia (DER / ERD)</span>
+            <span class="badge">Flujo Oficial Validado</span>
+        </div>
+        <div class="card-body">
+            <div class="mermaid">
+erDiagram
+    PACIENTES ||--o{ COMPROMISOS_ANUALES : "suscribe (1,1):(0,N)"
+    PACIENTES ||--o{ ADULTOS_AUTORIZADOS : "autoriza (1,1):(0,N)"
+    PACIENTES ||--o{ ADMISIONES : "solicita (1,1):(0,N)"
+    PACIENTES ||--o{ ALERGIAS : "presenta (1,1):(0,N)"
+    PACIENTES ||--o{ ANTECEDENTES : "registra (1,1):(0,N)"
+    
+    ADMISIONES ||--o{ ATENCIONES : "habilita (1,1):(0,N)"
+    USUARIOS ||--o{ ADMISIONES : "evalua (1,1):(0,N)"
+    USUARIOS ||--o{ ATENCIONES : "atiende (1,1):(0,N)"
+    
+    ATENCIONES ||--o| DERIVACIONES : "deriva (1,1):(0,1)"
+    
+    %% Enfermería Asistencial en Sala
+    ATENCIONES ||--o{ PROCEDIMIENTOS_ENFERMERIA : "ejecuta (1,1):(0,N)"
+    PROCEDIMIENTOS_ENFERMERIA ||--|{ CONSUMOS_INSUMO : "consume (1,1):(1,N)"
+    LOTES ||--o{ CONSUMOS_INSUMO : "descarga_de (1,1):(0,N)"
+    
+    ATENCIONES ||--o{ ADMINISTRACION_MED : "aplica_en_sala (1,1):(0,N)"
+    LOTES ||--o{ ADMINISTRACION_MED : "utiliza_lote (1,1):(0,N)"
+    
+    %% Prescripción y Dotación para el Hogar
+    ATENCIONES ||--o| RECETAS : "prescribe (1,1):(0,1)"
+    RECETAS ||--|{ DETALLE_RECETA : "detalla (1,1):(1,N)"
+    ARTICULOS_INVENTARIO ||--o{ DETALLE_RECETA : "indica (1,1):(0,N)"
+    
+    RECETAS ||--o| DESPACHOS_DOTACION : "origina (1,1):(0,1)"
+    DESPACHOS_DOTACION ||--|{ DETALLE_DESPACHO : "entrega (1,1):(1,N)"
+    LOTES ||--o{ DETALLE_DESPACHO : "egresa_de (1,1):(0,N)"
+    
+    %% Inventario y Kardex
+    ARTICULOS_INVENTARIO ||--o{ LOTES : "posee (1,1):(0,N)"
+    LOTES ||--o{ KARDEX_INVENTARIO : "afecta_kardex (1,1):(0,N)"
+
+    PACIENTES {
+        string id_paciente PK
+        string ci_numero
+        string nombre_completo
+        date fecha_nacimiento
+        string telefono
+    }
+    ADMISIONES {
+        string id_admision PK
+        date fecha_admision
+        int puntaje_social
+        string resultado_cat
+    }
+    ATENCIONES {
+        string id_atencion PK
+        date fecha_atencion
+        float peso_kg
+        float talla_cm
+        float imc
+        string presion_art
+        string diagnostico
+    }
+    PROCEDIMIENTOS_ENFERMERIA {
+        string id_procedimiento PK
+        string tipo_procedimiento
+        timestamp fecha_hora
+        string observaciones
+    }
+    CONSUMOS_INSUMO {
+        string id_consumo PK
+        int cantidad
+    }
+    ADMINISTRACION_MED {
+        string id_administracion PK
+        string dosis_aplicada
+        string via_administracion
+        timestamp fecha_hora
+    }
+    RECETAS {
+        string id_receta PK
+        date fecha_receta
+    }
+    DETALLE_RECETA {
+        string id_det_receta PK
+        string dosis
+        int cantidad_presc
+    }
+    DESPACHOS_DOTACION {
+        string id_despacho PK
+        timestamp fecha_entrega
+        string valida_social
+    }
+    DETALLE_DESPACHO {
+        string id_det_despacho PK
+        int cantidad
+    }
+    ARTICULOS_INVENTARIO {
+        string id_articulo PK
+        string tipo_articulo
+        string nombre_generico
+        string unidad_medida
+    }
+    LOTES {
+        string id_lote PK
+        string numero_lote
+        date vencimiento
+        int stock_actual
+        string c_estado_fefo
+    }
+    KARDEX_INVENTARIO {
+        string id_movimiento PK
+        string tipo_mov
+        int cantidad
+    }
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE CARDINALIDADES DETALLADAS -->
+    <div class="diagram-card">
+        <div class="card-header">
+            <span>Matriz de Cardinalidades y Reglas de Negocio del Flujo</span>
+        </div>
+        <div class="card-body" style="display:block;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Origen</th>
+                        <th>Card.</th>
+                        <th>Relación</th>
+                        <th>Card.</th>
+                        <th>Destino</th>
+                        <th>Regla del Flujo Oficial</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>PACIENTES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>solicita</i></td>
+                        <td><span class="code-pill">(0,N)</span></td>
+                        <td><b>ADMISIONES</b></td>
+                        <td>Un paciente puede registrarse y tener 0 o múltiples admisiones anuales. Toda admisión pertenece a 1 único paciente.</td>
+                    </tr>
+                    <tr>
+                        <td><b>ADMISIONES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>habilita</i></td>
+                        <td><span class="code-pill">(0,N)</span></td>
+                        <td><b>ATENCIONES</b></td>
+                        <td>Toda atención médica o de enfermería requiere una admisión previa (regular por puntaje o especial por urgencia).</td>
+                    </tr>
+                    <tr>
+                        <td><b>ATENCIONES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>ejecuta</i></td>
+                        <td><span class="code-pill">(0,N)</span></td>
+                        <td><b>PROCEDIMIENTOS_ENFERMERIA</b></td>
+                        <td>Curaciones, nebulizaciones, vendajes o retiro de puntos realizados por Helen en la sala.</td>
+                    </tr>
+                    <tr>
+                        <td><b>PROCEDIMIENTOS</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>consume</i></td>
+                        <td><span class="code-pill">(1,N)</span></td>
+                        <td><b>CONSUMOS_INSUMO</b></td>
+                        <td>Un procedimiento no puede existir sin gastar material médico (gasas, suero, guantes, jeringas).</td>
+                    </tr>
+                    <tr>
+                        <td><b>ATENCIONES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>aplica_en_sala</i></td>
+                        <td><span class="code-pill">(0,N)</span></td>
+                        <td><b>ADMINISTRACION_MED</b></td>
+                        <td>Fármacos aplicados directamente al paciente en el centro (inyectables, suero, gotas).</td>
+                    </tr>
+                    <tr>
+                        <td><b>ATENCIONES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>prescribe</i></td>
+                        <td><span class="code-pill">(0,1)</span></td>
+                        <td><b>RECETAS</b></td>
+                        <td>El Dr. Javier emite la receta con independencia de si el paciente califica para medicamentos gratuitos.</td>
+                    </tr>
+                    <tr>
+                        <td><b>RECETAS</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>origina</i></td>
+                        <td><span class="code-pill">(0,1)</span></td>
+                        <td><b>DESPACHOS_DOTACION</b></td>
+                        <td><b>FILTRO DE ADMISIÓN:</b> Solo se crea despacho si el puntaje social es 15-26 o 7-14 con criterio médico. Si tiene 0-7, NO hay despacho.</td>
+                    </tr>
+                    <tr>
+                        <td><b>LOTES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>abastece</i></td>
+                        <td><span class="code-pill">(0,N)</span></td>
+                        <td><b>CONSUMOS / ADMIN / DESPACHO</b></td>
+                        <td>Todos los descargos físicos descuentan stock del lote correspondiente por criterio FEFO (vencimiento más próximo).</td>
+                    </tr>
+                    <tr>
+                        <td><b>LOTES</b></td>
+                        <td><span class="code-pill">(1,1)</span></td>
+                        <td><i>afecta_kardex</i></td>
+                        <td><span class="code-pill">(0,N)</span></td>
+                        <td><b>KARDEX_INVENTARIO</b></td>
+                        <td>Auditoría inmutable de cada entrada, salida o baja por vencimiento.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        er: { useMaxWidth: true, layoutDirection: 'TB' }
+    });
+</script>
+</body>
+</html>

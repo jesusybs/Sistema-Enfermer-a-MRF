@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Enfermería</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        /* ===== GENERAL ===== */
+        * { box-sizing: border-box; }
+        body {
+            font-family: Calibri, Arial, sans-serif;
+            font-size: 11pt;
+            color: #111;
+            margin: 0;
+            padding: 20px;
+            background: #d8d8d8;
+        }
+
+        /* ===== PAGE ===== */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 24px;
+            padding: 22mm 22mm 18mm;
+            background: #fff;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .page {
+                margin: 0;
+                box-shadow: none;
+                page-break-after: always;
+                width: 100%;
+                padding: 15mm 18mm;
+            }
+            .no-print { display: none; }
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        h1 { font-size: 16pt; color: #1a3c6e; text-align: center; margin: 0 0 18px; }
+        h2 { font-size: 12pt; color: #1a3c6e; margin: 18px 0 6px; border-bottom: 1.5px solid #1a3c6e; padding-bottom: 2px; }
+        h3 { font-size: 11pt; color: #1a3c6e; margin: 14px 0 4px; }
+        p { margin: 6px 0 10px; line-height: 1.55; }
+        ul { margin: 4px 0 10px 20px; }
+        li { margin-bottom: 3px; line-height: 1.5; }
+
+        /* ===== LETTER ===== */
+        .letter-date { text-align: right; margin-bottom: 18px; }
+        .letter-to   { margin-bottom: 20px; }
+        .doc-title   {
+            text-align: center;
+            background: #1a3c6e;
+            color: #fff;
+            font-size: 13pt;
+            font-weight: bold;
+            padding: 8px 14px;
+            margin-bottom: 20px;
+            letter-spacing: .5px;
+        }
+
+        /* ===== FLOW PAGE ===== */
+        .flow-page-title {
+            text-align: center;
+            font-size: 15pt;
+            font-weight: bold;
+            color: #1a3c6e;
+            border-bottom: 2px solid #1a3c6e;
+            padding-bottom: 8px;
+            margin-bottom: 24px;
+        }
+        .mermaid { display: flex; justify-content: center; }
+        .flow-note {
+            margin-top: 20px;
+            font-size: 9pt;
+            color: #555;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* ===== FORMS ===== */
+        .form-header {
+            text-align: center;
+            background: #1a3c6e;
+            color: #fff;
+            padding: 10px;
+            margin-bottom: 4px;
+        }
+        .form-header h1 { color: #fff; margin: 0; font-size: 14pt; }
+        .form-subheader {
+            text-align: center;
+            font-size: 9.5pt;
+            color: #555;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 20px;
+            margin-bottom: 14px;
+        }
+        .data-field {
+            border-bottom: 1px solid #555;
+            padding: 2px 0;
+            font-size: 10pt;
+        }
+        .data-field span { font-weight: bold; font-size: 9pt; color: #1a3c6e; display: block; }
+        .data-field-full {
+            border-bottom: 1px solid #555;
+            padding: 2px 0;
+            font-size: 10pt;
+            margin-bottom: 8px;
+        }
+        .data-field-full span { font-weight: bold; font-size: 9pt; color: #1a3c6e; display: block; }
+
+        .enterado-title { font-weight: bold; font-size: 10pt; margin: 10px 0 6px; }
+        .check-row { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 12px; }
+        .check-item { display: flex; align-items: center; gap: 6px; font-size: 10pt; }
+        .box { width: 13px; height: 13px; border: 1.5px solid #333; display: inline-block; flex-shrink: 0; }
+        .check-item input { display: none; }
+        .blank-line { border-bottom: 1px solid #555; min-width: 120px; display: inline-block; }
+
+        .block-title {
+            background: #1a3c6e;
+            color: #fff;
+            font-weight: bold;
+            padding: 4px 8px;
+            font-size: 10pt;
+            margin: 14px 0 0;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 0; }
+        th, td { border: 1px solid #666; padding: 4px 7px; vertical-align: top; }
+        th { background: #d9e2f3; font-weight: bold; text-align: left; }
+        td.puntaje { width: 60px; text-align: center; }
+
+        .result-table th { background: #1a3c6e; color: #fff; }
+
+        .total-box {
+            border: 2px solid #1a3c6e;
+            padding: 7px 12px;
+            font-weight: bold;
+            font-size: 11pt;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-score-line { border-bottom: 1.5px solid #333; min-width: 80px; display: inline-block; }
+
+        /* ===== COMMITMENT FORM ===== */
+        .commit-header {
+            text-align: center;
+            border: 2px solid #1a3c6e;
+            padding: 10px;
+            margin-bottom: 14px;
+        }
+        .commit-header .inst-name { font-size: 13pt; font-weight: bold; color: #1a3c6e; }
+        .commit-header .inst-info { font-size: 9pt; color: #555; }
+
+        .commit-title {
+            text-align: center;
+            font-size: 13pt;
+            font-weight: bold;
+            color: #1a3c6e;
+            margin: 14px 0 2px;
+        }
+        .commit-subtitle { text-align: center; font-size: 9.5pt; color: #444; margin-bottom: 12px; }
+        .commit-note { font-size: 9pt; font-style: italic; color: #555; text-align: center; margin-bottom: 10px; }
+
+        .si-no-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 14px; }
+        .si-box {
+            border: 1.5px solid #2e7d32;
+            border-radius: 4px;
+            padding: 8px 10px;
+        }
+        .si-box h3 { color: #2e7d32; margin: 0 0 6px; font-size: 10pt; }
+        .no-box {
+            border: 1.5px solid #c62828;
+            border-radius: 4px;
+            padding: 8px 10px;
+        }
+        .no-box h3 { color: #c62828; margin: 0 0 6px; font-size: 10pt; }
+        .si-box ul, .no-box ul { margin: 0 0 0 16px; }
+        .si-box li, .no-box li { font-size: 9.5pt; margin-bottom: 3px; }
+
+        .patient-data-section { margin: 12px 0; }
+        .pdata-row { display: flex; gap: 14px; margin-bottom: 7px; align-items: flex-end; }
+        .pdata-row label { font-weight: bold; font-size: 9.5pt; white-space: nowrap; }
+        .pdata-row .line { flex: 1; border-bottom: 1px solid #333; }
+
+        .minor-box {
+            border: 1px dashed #666;
+            padding: 8px 10px;
+            margin-top: 8px;
+            font-size: 9.5pt;
+        }
+        .minor-box h4 { margin: 0 0 6px; font-size: 10pt; color: #1a3c6e; }
+
+        .autorizaciones ol { font-size: 9.5pt; margin: 6px 0 6px 18px; }
+        .autorizaciones li { margin-bottom: 4px; }
+
+        .sign-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .sign-block { text-align: center; }
+        .sign-block .sign-line { border-top: 1px solid #333; padding-top: 4px; font-size: 9pt; color: #444; }
+
+        /* ===== SPECIAL ADMISSION ===== */
+        .ingreso-directo {
+            background: #e8f5e9;
+            border: 1.5px solid #2e7d32;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 12px 0;
+        }
+        .ingreso-directo h3 { color: #2e7d32; margin: 0 0 8px; font-size: 10.5pt; }
+        .check-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px 10px; }
+
+        .excepcion-box {
+            background: #fff8e1;
+            border: 1.5px solid #f9a825;
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin: 12px 0;
+        }
+        .excepcion-box h3 { color: #f57f17; margin: 0 0 6px; font-size: 10.5pt; }
+
+        .bloque-a-row { margin-bottom: 12px; }
+        .pregunta { font-weight: bold; font-size: 10pt; margin-bottom: 4px; }
+        .obs-line { border-bottom: 1px solid #555; min-height: 20px; margin-top: 6px; }
+
+        /* ===== TOOLBAR ===== */
+        .toolbar {
+            width: 210mm;
+            margin: 0 auto 12px;
+            display: flex;
+            gap: 10px;
+        }
+        .toolbar button {
+            background: #1a3c6e;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11pt;
+        }
+        .toolbar button:hover { background: #2554a0; }
+    </style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+    <button onclick="window.print()">🖨️ Imprimir / Guardar como PDF</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 1 · CARTA TÉCNICA
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="letter-date">Santa Cruz, 27 de agosto del 2026</div>
+    <div class="letter-to">Presente.</div>
+
+    <div class="doc-title">Consulta técnica Enfermería</div>
+
+    <h2>Objetivo</h2>
+    <p>Conocer el procedimiento utilizado para el llenado de ficha de admisión y compromiso del beneficiario. La actividad tuvo carácter de prueba, con la finalidad de observar cómo se completa la documentación, considerando el tiempo de registro.</p>
+
+    <h2>Desarrollo de la actividad</h2>
+    <p>El llenado de la ficha de admisión social y clínica, la ficha de compromiso y los datos iniciales del historial clínico tomó aproximadamente <strong>18 minutos</strong>. Este tiempo no incluyó signos vitales, medidas, alergias ni antecedentes patológicos.</p>
+    <p>La atención clínica tomó aproximadamente <strong>17 minutos</strong>, incluyendo la toma de signos vitales y medidas, consulta de alergias y antecedentes, valoración médica e indicaciones al paciente.</p>
+
+    <h2>Observaciones de las fichas proporcionadas</h2>
+
+    <h3>Ficha de admisión:</h3>
+    <ul>
+        <li><strong>Agregar:</strong> número de hijos.</li>
+        <li><strong>Agregar:</strong> ocupación (si trabaja, a qué se dedica).</li>
+        <li><strong>No relevante:</strong> medio de transporte utilizado.</li>
+        <li><strong>No relevante:</strong> pregunta sobre dejar de comprar medicamentos por falta de dinero en los últimos tres meses.</li>
+        <li><strong>No relevante:</strong> lugar donde fue atendido la última vez que se enfermó.</li>
+    </ul>
+
+    <h3>Historial clínico:</h3>
+    <ul>
+        <li>Incorporar la opción "Otros" en antecedentes patológicos.</li>
+    </ul>
+
+    <h2>Observaciones durante la atención</h2>
+    <p>Durante el periodo de observación se presentó un caso que permitió identificar una situación importante en el proceso de admisión: una madre acudió con su hijo y manifestó no recordar su número de carnet ni su número de teléfono, debido a que había perdido dicha información.</p>
+    <p>También se identificó la importancia de realizar una verificación cuidadosa de los nombres y datos personales, ya que un error en los datos de identificación puede generar confusión en documentos posteriores, dificultar la localización del historial y afectar la correcta identificación del paciente.</p>
+
+    <h2>Recomendaciones</h2>
+    <ul>
+        <li>Establecer un orden definido de registro y atención, evitando solicitar la misma información en diferentes documentos.</li>
+        <li>Incorporar una verificación final de los datos de identificación antes de concluir el registro.</li>
+    </ul>
+
+    <h2>Conclusión</h2>
+    <p>La consulta permitió determinar que el proceso completo puede alcanzar aproximadamente <strong>40 minutos</strong>, siendo un tiempo razonable para una primera atención con registro documental incluido.</p>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 2 · FLUJO DE ENFERMERÍA OFICIAL
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="flow-page-title">Flujo de Enfermería</div>
+
+    <div class="mermaid">
+flowchart TD
+    INICIO(["🟢  INICIO"])
+
+    INICIO --> Q1{"¿Es una\nemergencia?"}
+
+    %% ── RAMA EMERGENCIA ──────────────────────
+    Q1 -- Sí --> E1["Dr.: Ficha de\nadmisión especial"]
+    E1 --> Q2{"¿Aprobado por la\nficha de admisión?"}
+    Q2 -- No --> NP["No posible /\nTerapia Legal"]
+    NP --> SC["Se le sugiere\notro centro"]
+    SC --> FINE(["🔴  FIN"])
+
+    Q2 -- Sí --> MRF["Inicia su atención en MRF"]
+    MRF --> E_MED["Enf.: Administración o dotación\nde medicamentos"]
+    E_MED --> E_RC["Dr.: Reconsulta"]
+    E_RC --> E_SV["Enf.: Toma los signos vitales"]
+    E_SV --> E_DX["Dr.: Realiza la consulta\ny el diagnóstico"]
+    E_DX --> FINE2(["🔴  FIN"])
+
+    %% ── RAMA ESTÁNDAR ────────────────────────
+    Q1 -- No --> S1["Dr.: Elabora el historial\nclínico — única vez"]
+    S1 --> S2["Enf.: Hace firmar el\nconsentimiento — única vez"]
+    S2 --> S3["Enf.: Toma los signos vitales"]
+    S3 --> S4["Dr.: Realiza la consulta\ny el diagnóstico"]
+
+    S4 --> Q3{"¿El diagnóstico requiere derivación\ny el paciente acepta ser derivado?"}
+
+    %% Sub-rama: derivación SÍ
+    Q3 -- Sí --> D1["Asist. Social: Atiende el caso\nderivado y define el tipo"]
+    D1 --> D2["Dr.: Reconsulta"]
+    D2 --> D3["Enf.: Toma los signos vitales"]
+    D3 --> D4["Dr.: Realiza la consulta\ny el diagnóstico"]
+    D4 --> FIND(["🔴  FIN"])
+
+    %% Sub-rama: derivación NO
+    Q3 -- No --> Q4{"¿Aprobado por la\nficha de admisión?"}
+    Q4 -- Sí --> N1["Dr.: Administración o dotación\nde medicamentos"]
+    N1 --> N2["Dr.: Reconsulta"]
+    N2 --> N3["Enf.: Toma los signos vitales"]
+    N3 --> N4["Dr.: Realiza la consulta\ny el diagnóstico"]
+    N4 --> FINN(["🔴  FIN"])
+
+    Q4 -- No --> P1["Paciente: Recibe diagnóstico\ny receta — sin medicación"]
+    P1 --> FINP(["🔴  FIN"])
+
+    %% ── ESTILOS ──────────────────────────────
+    style INICIO  fill:#2e7d32,color:#fff,stroke:#1b5e20,rx:20
+    style FINE    fill:#c62828,color:#fff,stroke:#b71c1c,rx:20
+    style FINE2   fill:#c62828,color:#fff,stroke:#b71c1c,rx:20
+    style FIND    fill:#c62828,color:#fff,stroke:#b71c1c,rx:20
+    style FINN    fill:#c62828,color:#fff,stroke:#b71c1c,rx:20
+    style FINP    fill:#c62828,color:#fff,stroke:#b71c1c,rx:20
+    style Q1      fill:#fff9c4,stroke:#f9a825,color:#333
+    style Q2      fill:#fff9c4,stroke:#f9a825,color:#333
+    style Q3      fill:#fff9c4,stroke:#f9a825,color:#333
+    style Q4      fill:#fff9c4,stroke:#f9a825,color:#333
+    style SC      fill:#ffcdd2,stroke:#e57373,color:#333
+    style NP      fill:#ffcdd2,stroke:#e57373,color:#333
+    </div>
+
+    <p class="flow-note">Flujo oficial · Versión: Flujo_Enfermeria_26-09-11</p>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 3 · FICHA DE ADMISIÓN SOCIAL Y CLÍNICA
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="form-header">
+        <h1>FICHA DE ADMISIÓN SOCIAL Y CLÍNICA</h1>
+    </div>
+    <div class="form-subheader">Servicio de consulta médica gratuita &nbsp;·&nbsp; Uso interno del personal de enfermería</div>
+
+    <div class="data-grid">
+        <div class="data-field"><span>NOMBRE Y APELLIDOS</span>&nbsp;</div>
+        <div class="data-field"><span>EDAD</span>&nbsp;</div>
+        <div class="data-field"><span>FECHA DE NACIMIENTO</span>&nbsp;</div>
+        <div class="data-field"><span>BARRIO / ZONA</span>&nbsp;</div>
+        <div class="data-field" style="grid-column:1/-1"><span>TELÉFONO</span>&nbsp;</div>
+    </div>
+
+    <div class="enterado-title">¿CÓMO SE ENTERÓ DE ESTE SERVICIO?</div>
+    <div class="check-row">
+        <div class="check-item"><span class="box"></span> Colegio</div>
+        <div class="check-item"><span class="box"></span> Redes sociales</div>
+        <div class="check-item"><span class="box"></span> Un amigo o familiar</div>
+        <div class="check-item"><span class="box"></span> Otra institución: <span class="blank-line" style="min-width:150px">&nbsp;</span></div>
+    </div>
+
+    <div class="block-title">BLOQUE A &nbsp;·&nbsp; SITUACIÓN SOCIOECONÓMICA</div>
+    <p style="font-size:9pt;margin:4px 0 6px;font-style:italic;">Marcar una opción por pregunta y anotar el puntaje.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width:28px">N°</th>
+                <th>PREGUNTA / OPCIONES</th>
+                <th style="width:70px;text-align:center">PUNTAJE</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>¿Tiene seguro de salud o caja?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Ninguno (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Solo SUS (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Caja o seguro privado (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>¿Cuál es su estado civil o situación actual?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Separado/a (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Soltero/a (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Divorciado/a (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Casado/a o Unión libre (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>¿Cuántos hijos tiene?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> 3 o más (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> 1 o 2 (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> No tengo hijos (0)</span>
+                    &nbsp;&nbsp; N.° total de hijos: <span class="blank-line" style="min-width:60px">&nbsp;</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>¿Recibe pensión alimenticia?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> No (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Sí (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> No tengo hijos (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>¿Con cuántas personas vive actualmente en su hogar?<br>
+                    N.° total de personas: <span class="blank-line" style="min-width:50px">&nbsp;</span><br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Vivo solo/a (0)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Con mi familia directa — padres, hermanos, pareja e/o hijos (1)</span><br>
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Con mi familia y otros familiares — tíos, abuelos (3)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Con otros familiares o personas sin parentesco (3)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>La casa donde vive es:<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Alojado/a o sin lugar fijo (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Casero (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Alquilada (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Propia (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>¿Cuántas personas trabajan actualmente en su hogar?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Nadie (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Una persona (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Dos o más personas (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>¿Cuál es la situación laboral de la persona que genera principalmente los ingresos del hogar?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Sin trabajo actualmente (3)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Trabajo eventual, por día o cuenta propia (2)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>¿Los ingresos que recibe el hogar son suficientes para cubrir sus necesidades básicas?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> No alcanza (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Alcanza con dificultad (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Sí alcanza (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>¿Cuál es el medio de transporte que más utiliza?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Transporte público (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Taxi o transporte por aplicación (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Vehículo propio (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>En los últimos 3 meses, cuando necesitó atención por una enfermedad, ¿qué hizo?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> No pude atenderme ni comprar los medicamentos por falta de dinero (2)</span><br>
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Me atendí en casa, consulté en una farmacia o acudí a un servicio público (1)</span><br>
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Acudí a un médico o clínica y recibí la atención que necesitaba (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>Si hoy tuviera que pagar una consulta y los medicamentos, ¿cuánto podría cubrir?<br>
+                    <span class="check-item" style="display:inline-flex;margin-top:3px"><span class="box"></span> Nada (2)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Solo una parte (1)</span> &nbsp;
+                    <span class="check-item" style="display:inline-flex"><span class="box"></span> Todo (0)</span>
+                </td>
+                <td class="puntaje"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <span>PUNTAJE TOTAL &nbsp;(máximo 26)</span>
+        <span class="total-score-line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 4 · RESULTADO DE LA ADMISIÓN
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="form-header">
+        <h1>RESULTADO DE LA ADMISIÓN</h1>
+    </div>
+    <div class="form-subheader">Completa el personal de enfermería</div>
+
+    <table class="result-table" style="margin-top:20px">
+        <thead>
+            <tr>
+                <th style="width:120px">PUNTAJE</th>
+                <th>RESULTADO</th>
+                <th style="width:70px;text-align:center">MARCAR</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="text-align:center;font-weight:bold">15 a 26</td>
+                <td>Consulta gratuita + medicamento según disponibilidad</td>
+                <td style="text-align:center"><span class="box"></span></td>
+            </tr>
+            <tr>
+                <td style="text-align:center;font-weight:bold">7 a 14</td>
+                <td>Consulta gratuita; medicamento solo por criterio del profesional</td>
+                <td style="text-align:center"><span class="box"></span></td>
+            </tr>
+            <tr>
+                <td style="text-align:center;font-weight:bold">0 a 7</td>
+                <td>Consulta de orientación y derivación a otro servicio</td>
+                <td style="text-align:center"><span class="box"></span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 5 · FICHA DE COMPROMISO
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="commit-header">
+        <div style="font-size:9pt;color:#888;margin-bottom:4px">[LOGO — pegar aquí]</div>
+        <div class="inst-name">NOMBRE DE LA INSTITUCIÓN</div>
+        <div class="inst-info">Servicio de salud &nbsp;·&nbsp; Dirección &nbsp;·&nbsp; Teléfono &nbsp;·&nbsp; Horario</div>
+    </div>
+
+    <div class="commit-title">AUTORIZACIÓN DE ATENCIÓN EN SALUD</div>
+    <div class="commit-subtitle">Gestión 20____ &nbsp;·&nbsp; Ficha N.º ____________</div>
+    <div class="commit-note">Se firma una sola vez al año. Por favor lea antes de firmar.</div>
+
+    <div class="si-no-grid">
+        <div class="si-box">
+            <h3>✔ EN ESTE SERVICIO SÍ SE ATIENDE:</h3>
+            <ul>
+                <li>Consulta y atención de enfermería</li>
+                <li>Curación y limpieza de heridas, vendajes, retiro de puntos</li>
+                <li>Control de signos vitales, nebulizaciones</li>
+                <li>Medicamentos comunes: para el dolor, la fiebre, suero oral, antisépticos</li>
+                <li>Indicación escrita de medicamentos para comprar en farmacia</li>
+                <li>Primeros auxilios</li>
+            </ul>
+        </div>
+        <div class="no-box">
+            <h3>✘ AQUÍ NO SE ENTREGA:</h3>
+            <ul>
+                <li>Bajas médicas o justificativos para el trabajo o el colegio</li>
+                <li>Certificados forenses o de aptitud física</li>
+                <li>Informes o certificados para trámites ante otras instituciones</li>
+                <li>Especialidades, emergencias graves, internación</li>
+                <li>Tratamientos largos de enfermedades crónicas</li>
+            </ul>
+        </div>
+    </div>
+    <p style="font-size:9.5pt;font-style:italic;text-align:center;margin-bottom:14px">Cuando el caso no corresponde a este servicio, recomendamos acudir a un centro de salud u hospital.</p>
+
+    <h3 style="margin-bottom:8px">DATOS DEL PACIENTE:</h3>
+    <div class="patient-data-section">
+        <div class="pdata-row">
+            <label>Paciente:</label><div class="line"></div>
+            <label>Edad:</label><div class="line" style="max-width:60px"></div>
+            <label>C.I.:</label><div class="line" style="max-width:100px"></div>
+        </div>
+        <div class="pdata-row">
+            <label>Dirección:</label><div class="line"></div>
+            <label>Teléfono:</label><div class="line" style="max-width:120px"></div>
+        </div>
+        <div class="pdata-row">
+            <label>Alergias a medicamentos o alimentos:</label><div class="line"></div>
+        </div>
+        <div class="pdata-row">
+            <label>Medicamentos que toma actualmente:</label><div class="line"></div>
+        </div>
+        <div class="pdata-row">
+            <label>Enfermedades o condiciones a considerar:</label><div class="line"></div>
+        </div>
+    </div>
+
+    <div class="minor-box">
+        <h4>Si el paciente es menor de 18 años:</h4>
+        <div class="pdata-row" style="display:flex;gap:10px;align-items:flex-end;margin-bottom:7px">
+            <label style="font-weight:bold;font-size:9.5pt;white-space:nowrap">Padre, madre o tutor:</label>
+            <div class="line"></div>
+            <label style="font-weight:bold;font-size:9.5pt;white-space:nowrap">C.I.:</label>
+            <div class="line" style="max-width:80px"></div>
+            <label style="font-weight:bold;font-size:9.5pt;white-space:nowrap">Tel.:</label>
+            <div class="line" style="max-width:100px"></div>
+        </div>
+        <div class="pdata-row" style="display:flex;gap:10px;align-items:flex-end;margin-bottom:7px">
+            <label style="font-weight:bold;font-size:9.5pt;white-space:nowrap">Otro teléfono de emergencia:</label>
+            <div class="line" style="max-width:100px"></div>
+            <label style="font-weight:bold;font-size:9.5pt;white-space:nowrap">Contacto:</label>
+            <div class="line"></div>
+        </div>
+        <p style="font-size:9.5pt;margin:8px 0 4px"><strong>Adultos que pueden traer al paciente si el responsable no puede venir:</strong></p>
+        <div class="pdata-row" style="display:flex;gap:10px;align-items:flex-end;margin-bottom:5px">
+            <span style="font-size:9.5pt">1)</span><div class="line"></div>
+            <span style="font-size:9.5pt;white-space:nowrap">C.I.:</span><div class="line" style="max-width:80px"></div>
+            <span style="font-size:9.5pt;white-space:nowrap">Parentesco:</span><div class="line" style="max-width:100px"></div>
+        </div>
+        <div class="pdata-row" style="display:flex;gap:10px;align-items:flex-end">
+            <span style="font-size:9.5pt">2)</span><div class="line"></div>
+            <span style="font-size:9.5pt;white-space:nowrap">C.I.:</span><div class="line" style="max-width:80px"></div>
+            <span style="font-size:9.5pt;white-space:nowrap">Parentesco:</span><div class="line" style="max-width:100px"></div>
+        </div>
+    </div>
+
+    <div class="autorizaciones" style="margin-top:14px">
+        <strong>AUTORIZO Y DECLARO:</strong>
+        <ol>
+            <li>Autorizo que se atienda al paciente en este servicio durante la presente gestión, en las atenciones descritas arriba.</li>
+            <li>Autorizo la administración de medicamentos comunes del servicio, según el criterio del profesional.</li>
+            <li>Si hay una urgencia y no logran comunicarse conmigo, autorizo que se tomen las medidas necesarias para su atención inmediata, incluido el acompañamiento a un centro de salud si corresponde.</li>
+            <li>Declaro que recibí información clara sobre la atención y aclaré mis dudas.</li>
+            <li>Entiendo que ninguna atención médica garantiza un resultado.</li>
+            <li>Me comprometo a avisar si cambian sus alergias, sus medicamentos o su estado de salud.</li>
+            <li>Entiendo que puedo retirar esta autorización cuando quiera, por escrito. La información es confidencial.</li>
+        </ol>
+    </div>
+
+    <div class="sign-grid">
+        <div class="sign-block">
+            <div style="margin-bottom:35px">Lugar y fecha: <span class="blank-line" style="min-width:160px">&nbsp;</span></div>
+            <div class="sign-line">Firma del paciente o tutor</div>
+        </div>
+        <div class="sign-block">
+            <div style="margin-bottom:35px;font-size:9pt;font-style:italic">Uso interno</div>
+            <div class="sign-line">Recibido por — Sello y firma profesional</div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 6 · FICHA DE ADMISIÓN ESPECIAL
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="form-header">
+        <h1>FICHA DE ADMISIÓN ESPECIAL</h1>
+    </div>
+    <div class="form-subheader">Servicio de consulta médica gratuita &nbsp;·&nbsp; Uso interno del personal de enfermería</div>
+
+    <div class="data-grid">
+        <div class="data-field"><span>NOMBRE Y APELLIDOS</span>&nbsp;</div>
+        <div class="data-field"><span>EDAD</span>&nbsp;</div>
+        <div class="data-field"><span>FECHA DE NACIMIENTO</span>&nbsp;</div>
+        <div class="data-field"><span>BARRIO / ZONA</span>&nbsp;</div>
+        <div class="data-field" style="grid-column:1/-1"><span>TELÉFONO</span>&nbsp;</div>
+    </div>
+
+    <div class="enterado-title">¿CÓMO SE ENTERÓ DE ESTE SERVICIO?</div>
+    <div class="check-row" style="margin-bottom:16px">
+        <div class="check-item"><span class="box"></span> Colegio</div>
+        <div class="check-item"><span class="box"></span> Redes sociales</div>
+        <div class="check-item"><span class="box"></span> Un amigo o familiar</div>
+        <div class="check-item"><span class="box"></span> Otra institución: <span class="blank-line" style="min-width:150px">&nbsp;</span></div>
+    </div>
+
+    <div class="block-title">BLOQUE A &nbsp;·&nbsp; SITUACIÓN PERSONAL Y FAMILIAR</div>
+    <p style="font-size:9pt;margin:4px 0 8px;font-style:italic;">No suma puntaje — sirve para derivar.</p>
+
+    <div class="bloque-a-row">
+        <div class="pregunta">1. ¿Hay algo en su casa o en su entorno que le esté afectando la salud, o le gustaría hablar en privado con alguien?</div>
+        <div class="check-row">
+            <div class="check-item"><span class="box"></span> No</div>
+            <div class="check-item"><span class="box"></span> Sí</div>
+        </div>
+        <p style="font-size:9pt;font-style:italic;color:#555;margin:2px 0 4px">Preguntar siempre a solas, sin acompañantes presentes.</p>
+        <div>Observación / derivación: <div class="obs-line">&nbsp;</div><div class="obs-line" style="margin-top:6px">&nbsp;</div></div>
+    </div>
+
+    <div class="ingreso-directo">
+        <h3>✔ INGRESO DIRECTO AL SERVICIO GRATUITO, SIN NECESIDAD DE PUNTAJE</h3>
+        <p style="font-size:9pt;margin:0 0 8px;font-style:italic">Marcar si corresponde:</p>
+        <div class="check-grid">
+            <div class="check-item"><span class="box"></span> Embarazada sin control prenatal</div>
+            <div class="check-item"><span class="box"></span> Menor de 5 años</div>
+            <div class="check-item"><span class="box"></span> Adulto mayor que vive solo/a</div>
+            <div class="check-item"><span class="box"></span> Caso de emergencia</div>
+            <div class="check-item"><span class="box"></span> Descompensación</div>
+            <div class="check-item"><span class="box"></span> Brote alérgico</div>
+            <div class="check-item"><span class="box"></span> Intoxicación</div>
+            <div class="check-item"><span class="box"></span> Espasmos</div>
+            <div class="check-item"><span class="box"></span> Caso detectado en la pregunta 1</div>
+        </div>
+    </div>
+
+    <div class="excepcion-box">
+        <h3>⚠ EXCEPCIÓN POR CRITERIO PROFESIONAL</h3>
+        <p style="font-size:9.5pt;margin:0 0 6px">Se autoriza la atención gratuita fuera del puntaje obtenido.</p>
+        <div>Motivo: <div class="obs-line">&nbsp;</div><div class="obs-line" style="margin-top:6px">&nbsp;</div></div>
+    </div>
+
+    <p style="font-size:9.5pt;margin-top:16px">Declaro que la información entregada en esta ficha es verdadera.</p>
+
+    <div class="sign-grid">
+        <div class="sign-block">
+            <div style="height:40px"></div>
+            <div class="sign-line">Firma del usuario / responsable</div>
+        </div>
+        <div class="sign-block">
+            <div style="height:40px"></div>
+            <div class="sign-line">Nombre y firma de quien aplicó la ficha</div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PÁGINA 7 · FICHA MÉDICA (nota)
+     ══════════════════════════════════════════ -->
+<div class="page">
+    <div class="form-header">
+        <h1>Ficha médica</h1>
+    </div>
+    <div style="margin-top:40px;text-align:center;color:#666;font-style:italic;font-size:10pt">
+        <p>⚠ Este formulario se encuentra en formato imagen en el documento original.</p>
+        <p>Por favor adjunte o inserte la imagen de la ficha médica en este espacio.</p>
+    </div>
+</div>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        flowchart: { curve: 'basis', useMaxWidth: true },
+        fontSize: 13
+    });
+</script>
+</body>
+</html>

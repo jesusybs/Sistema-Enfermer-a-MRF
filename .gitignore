@@ -1,0 +1,14 @@
+# Sistema y temporales
+Thumbs.db
+.DS_Store
+*.tmp
+~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDEs
+.vscode/
+.idea/

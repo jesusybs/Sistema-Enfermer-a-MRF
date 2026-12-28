@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama ER - Farmacia e Inventario Clínico (B/N)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #FFFFFF;
+            color: #000000;
+            padding: 30px;
+            line-height: 1.5;
+        }
+        .header {
+            border-bottom: 2px solid #000000;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #444444;
+            margin-top: 4px;
+        }
+        .tag-bn {
+            border: 1px solid #000000;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* BARRA DE HERRAMIENTAS Y ZOOM */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            background: #F5F5F5;
+            padding: 10px 14px;
+            border: 1px solid #000000;
+        }
+        .toolbar button {
+            background: #FFFFFF;
+            color: #000000;
+            border: 1px solid #000000;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .toolbar button:hover {
+            background: #000000;
+            color: #FFFFFF;
+        }
+        .toolbar .info-zoom {
+            font-size: 13px;
+            margin-left: auto;
+            color: #333333;
+        }
+
+        /* CONTENEDOR DEL DIAGRAMA GRANDE */
+        .diagram-container {
+            border: 2px solid #000000;
+            background: #FFFFFF;
+            width: 100%;
+            height: 750px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 40px;
+        }
+        #mermaid-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #mermaid-wrapper svg {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* SECCIÓN DE TABLAS EN TEXTO GRANDE Y LEGIBLE */
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            border-bottom: 1px solid #000000;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .grid-tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .table-card {
+            border: 1.5px solid #000000;
+            background: #FFFFFF;
+        }
+        .table-card-header {
+            background: #000000;
+            color: #FFFFFF;
+            padding: 8px 12px;
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+        }
+        .table-card-body {
+            padding: 10px 14px;
+            font-size: 14px;
+        }
+        .field-row {
+            padding: 4px 0;
+            border-bottom: 1px solid #EEEEEE;
+            display: flex;
+            justify-content: space-between;
+        }
+        .field-row:last-child {
+            border-bottom: none;
+        }
+        .f-pk {
+            font-weight: 700;
+            text-decoration: underline;
+        }
+        .f-fk {
+            font-style: italic;
+        }
+        .f-type {
+            color: #555555;
+            font-size: 12.5px;
+            font-family: monospace;
+        }
+        .note {
+            background: #F9F9F9;
+            border-left: 4px solid #000000;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>Diagrama Entidad-Relación y Tablas (Blanco y Negro)</h1>
+            <div class="subtitle">Sistema de Farmacia, Prescripción y Control de Lotes FEFO (Claris FileMaker Pro)</div>
+        </div>
+        <div class="tag-bn">Versión 100% Monocromática</div>
+    </div>
+
+    <div class="note">
+        💡 <b>Visualización Ampliada:</b> El diagrama a continuación cuenta con <b>zoom interactivo</b>. Puedes usar la rueda del ratón (scroll) para agrandar o achicar, o arrastrar con el clic sostenido para moverte por las entidades.
+    </div>
+
+    <!-- BOTONES DE CONTROL DE ZOOM -->
+    <div class="toolbar">
+        <button onclick="zoomIn()">➕ Acercar (+)</button>
+        <button onclick="zoomOut()">➖ Alejar (-)</button>
+        <button onclick="resetZoom()">🔄 Tamaño 100%</button>
+        <button onclick="fitZoom()">📐 Ajustar a Pantalla</button>
+        <span class="info-zoom">Usa el ratón: <b>Scroll</b> = Zoom | <b>Clic y Arrastre</b> = Mover</span>
+    </div>
+
+    <!-- CONTENEDOR ZOOM SVG -->
+    <div class="diagram-container">
+        <div id="mermaid-wrapper">
+            <div class="mermaid" id="diagram-svg">
+erDiagram
+    PACIENTES ||--o{ COMPROMISOS_ANUALES : "1:N"
+    PACIENTES ||--o{ ADULTOS_AUTORIZADOS : "1:N"
+    PACIENTES ||--o{ ADMISIONES : "1:N"
+    
+    ADMISIONES ||--o{ ATENCIONES : "1:N"
+    USUARIOS ||--o{ ADMISIONES : "1:N"
+    USUARIOS ||--o{ ATENCIONES : "1:N"
+    
+    ATENCIONES ||--o| DERIVACIONES : "1:0..1"
+    ATENCIONES ||--o{ PROCEDIMIENTOS_SALA : "1:N"
+    PROCEDIMIENTOS_SALA ||--|{ CONSUMOS_INSUMO : "1:N"
+    LOTES ||--o{ CONSUMOS_INSUMO : "1:N"
+    
+    ATENCIONES ||--o| RECETAS : "1:0..1"
+    RECETAS ||--|{ DETALLE_RECETA : "1:N"
+    ARTICULOS_INVENTARIO ||--o{ DETALLE_RECETA : "1:N"
+    
+    RECETAS ||--o| DESPACHOS_DOTACION : "1:0..1"
+    DESPACHOS_DOTACION ||--|{ DETALLE_DESPACHO : "1:N"
+    LOTES ||--o{ DETALLE_DESPACHO : "1:N"
+    
+    PROVEEDORES ||--o{ INGRESOS_COMPRAS : "1:N"
+    INGRESOS_COMPRAS ||--|{ LOTES : "1:N"
+    ARTICULOS_INVENTARIO ||--o{ LOTES : "1:N"
+    LOTES ||--o{ TRANSACCIONES_KARDEX : "1:N"
+
+    PACIENTES {
+        string id_paciente PK
+        string ci_numero
+        string nombres
+        string apellidos
+        date fecha_nacimiento
+        string telefono
+        string direccion
+    }
+    COMPROMISOS_ANUALES {
+        string id_compromiso PK
+        string id_paciente FK
+        int gestion_anio
+        date fecha_firma
+        container firma_digital
+    }
+    ADULTOS_AUTORIZADOS {
+        string id_adulto PK
+        string id_paciente FK
+        string nombre_completo
+        string parentesco
+        string telefono
+    }
+    ADMISIONES {
+        string id_admision PK
+        string id_paciente FK
+        string id_usuario FK
+        date fecha_admision
+        int puntaje_social
+        int es_urgencia
+    }
+    ATENCIONES {
+        string id_atencion PK
+        string id_paciente FK
+        string id_admision FK
+        string id_medico FK
+        timestamp fecha_hora
+        float peso_kg
+        float talla_cm
+        string presion_art
+        string diagnostico
+        int autoriza_criterio
+    }
+    RECETAS {
+        string id_receta PK
+        string id_atencion FK
+        date fecha_receta
+        string estado_dispensacion
+    }
+    DETALLE_RECETA {
+        string id_det_receta PK
+        string id_receta FK
+        string id_articulo FK
+        string dosis_indicada
+        int cantidad_prescrita
+    }
+    DESPACHOS_DOTACION {
+        string id_despacho PK
+        string id_receta FK
+        timestamp fecha_hora_entrega
+        string valida_social
+    }
+    DETALLE_DESPACHO {
+        string id_det_despacho PK
+        string id_despacho FK
+        string id_lote FK
+        int cantidad_entregada
+        float precio_congelado
+    }
+    ARTICULOS_INVENTARIO {
+        string id_articulo PK
+        string codigo_barras
+        string nombre_generico
+        string forma_farmaceutica
+        string unidad_dispensacion
+        int stock_minimo
+    }
+    LOTES {
+        string id_lote PK
+        string id_articulo FK
+        string numero_lote
+        date fecha_vencimiento
+        float costo_unitario
+        int stock_actual
+        string estado_fefo
+    }
+    TRANSACCIONES_KARDEX {
+        string id_movimiento PK
+        string id_lote FK
+        string tipo_movimiento
+        int cantidad
+        timestamp fecha_hora
+        int saldo_lote
+    }
+    PROVEEDORES {
+        string id_proveedor PK
+        string razon_social
+        string contacto
+        string telefono
+    }
+    INGRESOS_COMPRAS {
+        string id_ingreso PK
+        string id_proveedor FK
+        string numero_factura
+        date fecha_ingreso
+    }
+    PROCEDIMIENTOS_SALA {
+        string id_procedimiento PK
+        string id_atencion FK
+        string tipo_procedimiento
+        timestamp fecha_hora
+    }
+    CONSUMOS_INSUMO {
+        string id_consumo PK
+        string id_procedimiento FK
+        string id_lote FK
+        int cantidad_usada
+    }
+    DERIVACIONES {
+        string id_derivacion PK
+        string id_atencion FK
+        string tipo_derivacion
+        string motivo
+    }
+    USUARIOS {
+        string id_usuario PK
+        string cuenta
+        string nombre_completo
+        string rol
+    }
+            </div>
+        </div>
+    </div>
+
+    <!-- DICCIONARIO VISUAL DE TABLAS Y ATRIBUTOS EN TEXTO GRANDE -->
+    <div class="section-title">2. Catálogo de Tablas y Atributos (Texto Grande y Legible)</div>
+
+    <div class="grid-tables">
+
+        <!-- PACIENTES -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>PACIENTES</span>
+                <span>Base</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_paciente</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span>ci_numero</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>nombres</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>apellidos</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>fecha_nacimiento</span><span class="f-type">Fecha</span></div>
+                <div class="field-row"><span>telefono</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>direccion</span><span class="f-type">Texto</span></div>
+            </div>
+        </div>
+
+        <!-- ADMISIONES -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>ADMISIONES</span>
+                <span>Triaje Social</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_admision</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_paciente</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_usuario</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>fecha_admision</span><span class="f-type">Fecha</span></div>
+                <div class="field-row"><span>puntaje_social</span><span class="f-type">0 a 26 pts</span></div>
+                <div class="field-row"><span>es_urgencia</span><span class="f-type">Booleano</span></div>
+                <div class="field-row"><span>c_clasificacion</span><span class="f-type">Estrato</span></div>
+            </div>
+        </div>
+
+        <!-- ATENCIONES -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>ATENCIONES</span>
+                <span>Consulta Clínica</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_atencion</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_paciente</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_admision</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_medico</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>peso_kg / talla_cm</span><span class="f-type">Signos</span></div>
+                <div class="field-row"><span>presion_art / temp</span><span class="f-type">Signos</span></div>
+                <div class="field-row"><span>diagnostico_cie10</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>autoriza_criterio</span><span class="f-type">Booleano</span></div>
+            </div>
+        </div>
+
+        <!-- RECETAS -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>RECETAS</span>
+                <span>Prescripción</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_receta</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_atencion</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_paciente</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>fecha_receta</span><span class="f-type">Fecha</span></div>
+                <div class="field-row"><span>estado_dispensacion</span><span class="f-type">Estado</span></div>
+            </div>
+        </div>
+
+        <!-- DETALLE_RECETA -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>DETALLE_RECETA</span>
+                <span>Renglones Receta</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_det_receta</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_receta</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_articulo</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>dosis_indicada</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>frecuencia / duracion</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>cantidad_prescrita</span><span class="f-type">Número</span></div>
+            </div>
+        </div>
+
+        <!-- DESPACHOS_DOTACION -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>DESPACHOS_DOTACION</span>
+                <span>Entrega Farmacia</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_despacho</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_receta</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_usuario_dispensa</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>fecha_hora_despacho</span><span class="f-type">Timestamp</span></div>
+                <div class="field-row"><span>valida_social_aprobada</span><span class="f-type">Texto</span></div>
+            </div>
+        </div>
+
+        <!-- DETALLE_DESPACHO -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>DETALLE_DESPACHO</span>
+                <span>Descargo FEFO</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_det_despacho</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_despacho</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_lote</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_articulo</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>cantidad_entregada</span><span class="f-type">Número</span></div>
+                <div class="field-row"><span>precio_congelado</span><span class="f-type">Moneda</span></div>
+            </div>
+        </div>
+
+        <!-- ARTICULOS_INVENTARIO -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>ARTICULOS_INVENTARIO</span>
+                <span>Catálogo Fármacos</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_articulo</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span>codigo_barras</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>nombre_generico</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>forma_farmaceutica</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>unidad_dispensacion</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>stock_minimo_alerta</span><span class="f-type">Número</span></div>
+            </div>
+        </div>
+
+        <!-- LOTES -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>LOTES</span>
+                <span>Stock por Vencimiento</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_lote</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_articulo</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>numero_lote</span><span class="f-type">Texto</span></div>
+                <div class="field-row"><span>fecha_vencimiento</span><span class="f-type">Fecha</span></div>
+                <div class="field-row"><span>costo_unitario</span><span class="f-type">Moneda</span></div>
+                <div class="field-row"><span>stock_actual</span><span class="f-type">Número</span></div>
+                <div class="field-row"><span>c_estado_fefo</span><span class="f-type">Prioridad</span></div>
+            </div>
+        </div>
+
+        <!-- TRANSACCIONES_KARDEX -->
+        <div class="table-card">
+            <div class="table-card-header">
+                <span>TRANSACCIONES_KARDEX</span>
+                <span>Auditoría Stock</span>
+            </div>
+            <div class="table-card-body">
+                <div class="field-row"><span class="f-pk">__pk_id_movimiento</span><span class="f-type">UUID</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_lote</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_articulo</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span class="f-fk">_kf_id_usuario</span><span class="f-type">FK</span></div>
+                <div class="field-row"><span>tipo_movimiento</span><span class="f-type">ENT / SAL / BAJA</span></div>
+                <div class="field-row"><span>cantidad</span><span class="f-type">+/- Número</span></div>
+                <div class="field-row"><span>saldo_lote</span><span class="f-type">Balance</span></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#FFFFFF',
+                primaryBorderColor: '#000000',
+                primaryTextColor: '#000000',
+                lineColor: '#000000',
+                textColor: '#000000',
+                fontSize: '16px',
+                fontFamily: 'Segoe UI, Arial, sans-serif'
+            },
+            er: {
+                useMaxWidth: false,
+                layoutDirection: 'TB',
+                minEntityWidth: 160,
+                minEntityHeight: 90
+            }
+        });
+
+        let panZoomInstance = null;
+
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const svgElem = document.querySelector('#mermaid-wrapper svg');
+                if (svgElem) {
+                    panZoomInstance = svgPanZoom(svgElem, {
+                        zoomEnabled: true,
+                        controlIconsEnabled: false,
+                        fit: true,
+                        center: true,
+                        minZoom: 0.3,
+                        maxZoom: 6,
+                        zoomScaleSensitivity: 0.25
+                    });
+                    // Ajustar para que se vea grande al inicio
+                    panZoomInstance.zoom(1.2);
+                    panZoomInstance.center();
+                }
+            }, 600);
+        });
+
+        function zoomIn() {
+            if (panZoomInstance) panZoomInstance.zoomIn();
+        }
+        function zoomOut() {
+            if (panZoomInstance) panZoomInstance.zoomOut();
+        }
+        function resetZoom() {
+            if (panZoomInstance) {
+                panZoomInstance.resetZoom();
+                panZoomInstance.zoom(1.0);
+                panZoomInstance.center();
+            }
+        }
+        function fitZoom() {
+            if (panZoomInstance) {
+                panZoomInstance.fit();
+                panZoomInstance.center();
+            }
+        }
+    </script>
+</body>
+</html>
